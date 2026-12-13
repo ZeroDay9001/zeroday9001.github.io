@@ -6808,7 +6808,7 @@ const PROJECTS=[
 ];
 
 H.projects=H.projects||{};
-const prState=id=>(H.projects[id]=H.projects[id]||{ticks:[],code:"",notes:"",passed:false});
+const prState=id=>{ if(!H.projects||typeof H.projects!=="object") H.projects={}; const s=H.projects[id]=H.projects[id]||{}; s.ticks=Array.isArray(s.ticks)?s.ticks:[]; return s; };
 const prCleared=(a,tr,i)=>{ try { const d=readApp(a); return !!(d&&d.prog&&d.prog.cleared&&d.prog.cleared[tr+":"+i]); } catch(e){ return false; } };
 const prStage=(a,tr,i)=>{ try { return stageName(a,tr,i); } catch(e){ return tr; } };
 const prDone=p=>{ const s=prState(p.id); return s.ticks.filter(Boolean).length>=p.list.length&&(!(p.gen||p.code)||s.passed); };
