@@ -6,7 +6,8 @@
 <title>Buzz Academy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1C2631"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<style>:root{ color-scheme:light;
+<style>.calbox{margin:14px 0;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}.calhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.calgrid{display:flex;gap:3px;overflow-x:auto}.calw{display:flex;flex-direction:column;gap:3px}.cal{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--chip)}.cal.l-1{visibility:hidden}.cal.l1{background:color-mix(in srgb,var(--ok) 35%,var(--chip))}.cal.l2{background:color-mix(in srgb,var(--ok) 60%,var(--chip))}.cal.l3{background:color-mix(in srgb,var(--ok) 82%,var(--chip))}.cal.l4{background:var(--ok)}.calkey{display:flex;gap:3px;align-items:center;font-size:.78rem;margin-top:6px}
+:root{ color-scheme:light;
   --paper:#E6ECF0; --surface:#F7F9FA; --ink:#1C2631; --muted:#56636F; --wire:#9C6E12; --band:rgba(156,110,18,.13); --ok:#127A5A; --buzz:#C42539; --warn:#8A5A00;
   --line:#C5CFD7; --chip:#DCE3E8; --side:#EEF2F5; --shadow:0 1px 2px rgba(20,30,40,.06),0 6px 20px rgba(20,30,40,.06);
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
@@ -4363,6 +4364,21 @@ function render(){ route(); }
 /* ================= stats ================= */
 const dayKey=t=>{ const d=new Date(t); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 function allHistory(){ const out=[]; APP_IDS.forEach(a=>{ const d=readApp(a); if(d&&Array.isArray(d.history)) d.history.forEach(h=>out.push(Object.assign({a},h))); }); H.tests.forEach(t=>out.push({a:"test",t:t.date,s:t.pct,test:1})); return out.sort((x,y)=>x.t-y.t); }
+// 📅 Study calendar (Dec 13 2026): a GitHub-style grid of the last 18 weeks, darker = more rounds that day. It shows
+// what you've done; an empty day is just empty (no streak to lose, no red marks): research on study apps finds streaks
+// and leaderboards wear off, while seeing your own progress keeps working.
+function daysIn(hist,n){ const since=Date.now()-n*86400000; return new Set(hist.filter(h=>h.t>=since).map(h=>dayKey(h.t))).size; }
+function studyCalendar(hist){
+  const per={}; hist.forEach(h=>{ const k=dayKey(h.t); per[k]=(per[k]||0)+1; });
+  const weeks=18, end=new Date(); end.setHours(12,0,0,0); const start=new Date(end); start.setDate(end.getDate()-end.getDay()-7*(weeks-1));
+  let cells="", d=new Date(start), total=0, active=0;
+  for(let w=0; w<weeks; w++){ cells+="<div class=\"calw\">"; for(let i=0;i<7;i++){ const k=dayKey(d.getTime()), n=per[k]||0, fut=d>end;
+      if(!fut&&n){ total+=n; active++; }
+      const lv=fut?-1:n===0?0:n<3?1:n<6?2:n<10?3:4;
+      cells+="<i class=\"cal l"+lv+"\" title=\""+(fut?"":d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+": "+(n?n+" round"+(n>1?"s":""):"no rounds"))+"\"></i>";
+      d.setDate(d.getDate()+1); } cells+="</div>"; }
+  return "<div class=\"panel calbox\"><div class=\"calhead\"><b>📅 Your study calendar</b><span class=\"muted\">"+active+" days, "+total+" rounds in "+weeks+" weeks</span></div><div class=\"calgrid\">"+cells+"</div><div class=\"calkey muted\">less <i class=\"cal l0\"></i><i class=\"cal l1\"></i><i class=\"cal l2\"></i><i class=\"cal l3\"></i><i class=\"cal l4\"></i> more</div></div>";
+}
 function dayStreak(hist){ const days=new Set(hist.map(h=>dayKey(h.t))); let n=0; const d=new Date(); if(!days.has(dayKey(d))) d.setDate(d.getDate()-1); while(days.has(dayKey(d))){ n++; d.setDate(d.getDate()-1); } return n; }
 function stageCount(a){ return Object.values(APPS[a].tracks).reduce((s,t)=>s+t[1].length,0); }
 function clearedCount(a,d){ if(!d||!d.prog||!d.prog.cleared) return 0; return Object.keys(d.prog.cleared).filter(k=>{ const [tr,i]=k.split(":"); return APPS[a].tracks[tr]&&APPS[a].tracks[tr][1][+i]!=null; }).length; }
@@ -4398,8 +4414,9 @@ function renderHome(){
   const hr=new Date().getHours(), greet=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening";
   let h="<div class=\"hello\"><div><h2>"+greet+"</h2><p class=\"muted\">"+new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+"</p></div></div>";
   h+="<div class=\"stats\"><div class=\"stat goal\">"+ring(todayN/goal)+"<div><b>"+todayN+" / "+goal+"</b><span>rounds today</span></div></div>"+
-    (H.settings.extras!==false?"<div class=\"stat\"><b>"+streak+"</b><span>day streak</span></div>":"<div class=\"stat\"><b>"+APP_IDS.reduce((s,a)=>s+clearedCount(a,readApp(a)),0)+"</b><span>stages cleared</span></div>")+"<div class=\"stat\"><b>"+weekN+"</b><span>rounds this week</span></div>"+
+    (H.settings.extras!==false?"<div class=\"stat\"><b>"+daysIn(hist,30)+"</b><span>days studied in the last 30</span></div>":"<div class=\"stat\"><b>"+APP_IDS.reduce((s,a)=>s+clearedCount(a,readApp(a)),0)+"</b><span>stages cleared</span></div>")+"<div class=\"stat\"><b>"+weekN+"</b><span>rounds this week</span></div>"+
     "<div class=\"stat\"><b>"+(due+cardsDue().due)+"</b><span>reviews due (Japanese + cards)</span></div></div>";
+  h+=studyCalendar(hist);
   const plan=buildPlan();
   h+="<div class=\"grid2\"><section class=\"card\"><h3>Today’s plan</h3><ul class=\"plan\">"+plan.map((p,i)=>"<li class=\""+(p.done?"done":"")+"\"><span class=\"pi\">"+p.icon+"</span><span class=\"pt\"><b>"+esc(p.text)+"</b><small>"+esc(p.sub)+"</small></span>"+(p.done?"<span class=\"chk\">✓</span>":"<button class=\"btn sm\" data-plan=\""+i+"\">Go</button>")+"</li>").join("")+"</ul></section>";
   h+="<section class=\"card\"><h3>Weak spots</h3>"+weakSpots()+"</section></div>";
