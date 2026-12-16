@@ -6891,6 +6891,279 @@ if(location.hash==="#projects") setTimeout(()=>route(),0);
 { const _bp=buildPlan; buildPlan=function(){ const items=_bp(); try { const next=PROJECTS.find(p=>!prDone(p)&&p.uses.every(u=>prCleared(...u)));
     if(next&&items.length<7) items.push({id:"proj-"+next.id,icon:"🧱",text:"Project: "+next.title,sub:"you’ve cleared every stage it builds on",go:()=>{ prOpen=next.id; location.hash="projects"; },done:false}); } catch(e){} return items; }; }
 
+/* ================= 📖 Learn panel: what you're learning, tips, why it matters, how it builds up (every subject) =================
+   LEARN[app][track] = {learn, tips, why, builds}; LEARN[app]._ = the subject's big picture. "Next" and "Projects that
+   use this" are worked out in code from APPS (track order) and PROJECTS (uses). */
+const LEARN={
+ wire:{_:{why:"Drawing is seeing first and moving your hand second. These drills train both: confident marks, then 3D forms built from them.",builds:"Lines → curves → ellipses → boxes → cylinders is the same ladder most drawing courses climb, because every object you’ll ever draw is made of those forms."},
+  lines:{learn:["Drawing from the shoulder, not the wrist, so long lines stay straight.","Ghosting: rehearsing the motion above the page before committing.","Aiming at the end point instead of watching the pen."],
+   tips:["Speed is your friend: a quick confident line is straighter than a slow careful one.","Rotate the tablet (or the canvas) so the line runs in your comfortable direction when you can.","Judge smoothness first; accuracy comes with reps."],
+   why:["Every drawing, from a box to a face, is built out of lines. Wobbly lines make everything after them look unsure.","Clean lines are also what makes construction readable when you sketch fast."],
+   builds:["Parallel lines are the core of perspective: every box edge set is a set of parallel lines.","The same arm motion becomes the long strokes in curves and the sides of cylinders."]},
+  curves:{learn:["Keeping speed through the whole stroke so the curve doesn’t flatten or kink.","Finding a curve’s three key points: start, end, and its deepest part.","S-curves: changing direction without stopping."],
+   tips:["Ghost the arc two or three times, then draw on the next pass without pausing.","A slight overshoot past the end point looks better than slowing down to land on it.","If it kinks in the same spot every time, that’s your wrist taking over: move from the elbow."],
+   why:["Organic things (characters, hair, cloth, plants, vehicles) are mostly curves.","Smooth curves are what make line art look clean instead of scratchy."],
+   builds:["Arcs become the halves of ellipses.","S-curves are the gesture line in figure drawing and the flow of hair and fabric."]},
+  ellipses:{learn:["An ellipse is a circle seen at an angle: its tilt and roundness show how the circle is turned in space.","Drawing through: two laps in one stroke to even out the shape.","The minor axis (short axis) and why it matters for 3D."],
+   tips:["Line your arm up with the long axis before you start.","Draw two or three laps lightly, then trust the best one.","Lopsided ellipses usually mean you sped up on one side: keep an even speed all the way round."],
+   why:["Anything round in perspective (wheels, cups, eyes, joints, buttons) is an ellipse.","Ellipses that match the perspective are a big part of what makes drawings feel 3D."],
+   builds:["The ends of cylinders, then cups, bottles, limbs and wheels.","Nested ellipses are how you show thickness, like a cup’s rim or a ring."]},
+  boxes:{learn:["Three sets of parallel edges, each heading toward its own vanishing point.","Drawing the nearest corner first and building outward.","Checking your box by extending its edges."],
+   tips:["Keep vanishing points far apart; close ones make boxes look stretched.","Draw every edge as its own ghosted line, one stroke each.","If one edge looks wrong, check which set it belongs to and which point it should aim at."],
+   why:["The box is the basic 3D container: if you can rotate a box in your head, you can place anything in a scene.","Rooms, buildings, furniture, cabinets and even heads and torsos start as boxes."],
+   builds:["Cylinders are built inside boxes.","Boxes lead to form intersections and to drawing real objects (an arcade cabinet is a stack of boxes)."]},
+  forms:{learn:["A cylinder: two ellipses on a shared center line, joined by straight sides.","Ellipses getting rounder the further they are from your eye level.","Making the line skills and the ellipse skills agree in space."],
+   tips:["Draw the center line first, then put each ellipse’s short axis on it.","The far end is a little rounder than the near end.","Sides should touch each ellipse at its widest point, not at its ends."],
+   why:["Arms, legs, fingers, bottles, joysticks, pipes: a huge share of objects are cylinders.","Cylinders are the first form where everything you’ve drilled has to work together."],
+   builds:["Limbs in figure drawing are tapered cylinders.","Cylinders plus boxes let you build almost any manufactured object."]},
+  kana:{learn:["Stroke order and direction for Japanese characters.","Proportion: where each stroke starts and ends inside its square.","Telling look-alikes apart (シ/ツ, ソ/ン) by how they’re written."],
+   tips:["Say the character out loud as you write it: hand and sound get linked.","Copy slowly for shape, then write fast for flow.","Horizontal strokes before the verticals that cross them; top to bottom, left to right."],
+   why:["Writing a character is one of the fastest ways to remember it.","Correct stroke order makes handwriting readable and is how look-alikes stay apart."],
+   builds:["Kana writing makes the Japanese reading drills easier.","The same habits carry into kanji, which are built from radicals."]},
+  memory:{learn:["Looking at a shape and holding its key facts: position, size, angle.","Turning what you see into words (“long, steep, top left”).","Drawing what you saw, not what you expect."],
+   tips:["Use the viewing time on big facts first, details last.","Describe the shape to yourself in a few words while it’s showing.","After drawing, compare: which was off, size or angle? That’s your habit."],
+   why:["Drawing from life or reference means looking, then drawing from memory for a second or two. This trains exactly that gap.","Visual memory is what lets you draw characters and objects without tracing."],
+   builds:["Quick looks lead to gesture drawing (timed poses).","It feeds the Game art eye-training drills and drawing from reference."]}},
+ math:{_:{why:"Math is the toolbox behind networking (binary, subnets), electronics (Ohm’s law), game code (vectors, angles) and every formula you’ll meet.",builds:"Arithmetic → fractions → equations → functions → trig → calculus: each step uses the one before it, so gaps show up later. Fixing them early saves pain."},
+  mental:{learn:["Number facts you can recall instantly: times tables, division facts.","Breaking problems into easy pieces (47 × 6 = 40 × 6 + 7 × 6).","Working with negatives."],
+   tips:["Learn the facts until they’re recall, not calculation: that frees your head for the hard part of later problems.","Round and adjust: 99 × 7 = 100 × 7 − 7.","Say the steps in your head; it slows you down at first and speeds you up later."],
+   why:["Fast arithmetic is what makes algebra feel easy: most algebra mistakes are arithmetic slips.","You use it constantly at work: parts counts, prices, voltages, time."],
+   builds:["Fractions and percents.","Subnetting is mostly fast powers of two and subtraction."]},
+  fractions:{learn:["Simplifying, common denominators, multiplying and dividing fractions.","Switching between fractions, decimals and percents.","Percent problems: part, whole, percent."],
+   tips:["Simplify first: smaller numbers, fewer mistakes.","Dividing by a fraction = multiplying by its flip.","For percent problems, write it as part = percent × whole and fill in what you know."],
+   why:["Fractions show up inside almost every equation and formula later on.","Percents run sales, tips, tax, battery levels and error rates."],
+   builds:["Fractions inside equations.","Ratios and scaling in game math and electronics (voltage dividers)."]},
+  equations:{learn:["Solving for x by doing the same thing to both sides.","Undoing operations in reverse order.","Clearing parentheses and fractions."],
+   tips:["Write each step on its own line: most errors are skipped steps.","Check by putting your answer back into the original equation.","Get all x terms on one side first, numbers on the other."],
+   why:["Every formula (Ohm’s law, speed = distance / time, damage = base × multiplier) is an equation you’ll rearrange.","Equations are the language the rest of math is written in."],
+   builds:["Inequalities and systems.","Rearranging formulas in electronics and game code."]},
+  inequalities:{learn:["Solving like equations, with one extra rule: flip the sign when multiplying or dividing by a negative.","Reading and writing solution ranges."],
+   tips:["Circle any negative you multiply or divide by: that’s your flip reminder.","Test a number from your answer range in the original."],
+   why:["Ranges are how real limits work: a voltage must stay under a rating, a timer above zero, HP between 0 and max.","Game logic is full of inequalities (if hp < 0, if distance < range)."],
+   builds:["Conditions in code.","Clamping values in games and tolerances in electronics."]},
+  systems:{learn:["Two equations, two unknowns: finding the one pair that fits both.","Substitution and elimination."],
+   tips:["Pick substitution when one variable is already alone, elimination when coefficients line up.","Check your pair in BOTH equations."],
+   why:["Real problems often have two unknowns tied together (two currents in a circuit, two prices).","Where two lines cross is where a projectile meets a wall, or two moving things meet."],
+   builds:["Circuit analysis with more than one loop.","Intersections in game math (rays, lines, collisions)."]},
+  exponents:{learn:["Exponent rules: multiplying, dividing, powers of powers.","Zero, negative and fractional exponents; roots.","Logs as the reverse of exponents."],
+   tips:["Write out a small example (2³ × 2² = 2×2×2×2×2) when a rule feels shaky.","A log asks: what power gives this number?"],
+   why:["Powers of two run computing: memory sizes, subnet sizes, binary.","Exponential growth and decay show up in compound interest, cooling, damage scaling and decibels."],
+   builds:["Binary and subnetting use powers of two constantly.","Logs and exponentials appear in calculus and game balancing curves."]},
+  polynomials:{learn:["Combining like terms, distributing, multiplying binomials.","Special products and factoring."],
+   tips:["Factoring is multiplying backwards: check by multiplying your factors back out.","Always pull out the greatest common factor first."],
+   why:["Factoring is how you solve quadratic equations.","Polynomial curves are used for smooth motion and easing in animation."],
+   builds:["Solving quadratics by factoring.","Easing curves and splines in game design."]},
+  quadratics:{learn:["Solving x² equations by square roots, factoring and the quadratic formula.","Why there can be two answers (or none)."],
+   tips:["Set the equation to 0 before factoring.","Keep the quadratic formula for when factoring isn’t obvious; it always works."],
+   why:["Anything thrown or jumping follows a parabola: a quadratic.","Projectile arcs and jump heights in games are quadratics."],
+   builds:["Jump arcs and projectile physics in Game design.","Graphs of functions before calculus."]},
+  trig:{learn:["Degrees and radians.","The unit circle: sine and cosine as the x and y of a point going round.","Right triangles: SOH CAH TOA."],
+   tips:["Learn the unit circle by the patterns (½, √2/2, √3/2), not by brute memorizing.","Radians: a full circle is 2π, half is π."],
+   why:["Angles and directions in games (aiming, rotating, circling) are sine and cosine.","AC electricity is a sine wave."],
+   builds:["Vectors and rotation in Game design and 3D math.","Calculus of sine and cosine."]},
+  calculus:{learn:["Derivatives: how fast something is changing right now.","The power, product, quotient and chain rules.","Integrals: adding up change to get a total."],
+   tips:["Name the rule before using it (“this is a product, so product rule”).","Chain rule: derivative of the outside, times the derivative of the inside."],
+   why:["Speed is the derivative of position; acceleration the derivative of speed: physics in games is calculus.","Capacitors and inductors in electronics are described with rates of change."],
+   builds:["Physics simulation and motion in game code.","Deeper electronics and signal theory."]}},
+ it:{_:{why:"These are the facts networking and IT work run on: the numbers you read off config screens, the ports in firewall rules, the layers you troubleshoot by.",builds:"Binary → subnetting → ports and OSI give you the foundation that CCNA, Network+ and Security+ all assume."},
+  binary:{learn:["Counting in base 2 and base 16.","Converting between decimal, binary and hex.","Why one hex digit = four bits."],
+   tips:["Memorize the bit values 128 64 32 16 8 4 2 1: subnetting uses them constantly.","Convert hex to binary one digit at a time."],
+   why:["IP addresses, subnet masks and MAC addresses are binary underneath.","Hex shows up in MAC addresses, memory addresses, colors and save files."],
+   builds:["Subnetting is binary math on IP addresses.","Hex is how you read memory and save data (like the game save readers)."]},
+  subnet:{learn:["CIDR notation and subnet masks.","Hosts per subnet, network and broadcast addresses, usable ranges."],
+   tips:["Find the “interesting” octet first, then the block size (256 − mask value).","Usable hosts = 2^host bits − 2."],
+   why:["Every network design, firewall rule and IP plan needs subnetting.","It’s a big part of CCNA and Network+ exams, and they expect it fast."],
+   builds:["Planning networks and VLANs.","Reading routing tables and ACLs in Cisco IOS."]},
+  ports:{learn:["Well-known ports and their services.","TCP vs UDP.","Secure replacements (Telnet → SSH, HTTP → HTTPS)."],
+   tips:["Group them: web (80, 443), mail (25, 110, 143, 465, 587, 993, 995), remote access (22, 23, 3389).","Pair each insecure protocol with its secure replacement."],
+   why:["Firewall rules, port forwarding and troubleshooting “can’t connect” all come down to ports.","Security work starts with knowing what an open port means."],
+   builds:["Firewall and ACL rules.","Security+ and scanning tools."]},
+  perms:{learn:["rwx for owner, group and others.","Octal (755) vs symbolic (rwxr-xr-x).","umask and special bits (setuid, setgid, sticky)."],
+   tips:["r=4, w=2, x=1: add them per group.","Directories need x to be entered."],
+   why:["Permission problems cause a big share of Linux “it doesn’t work” issues.","Wrong permissions are a common security hole."],
+   builds:["Command line Linux drills.","Server setup and Security+."]},
+  osi:{learn:["The seven layers and what each does.","Which devices, addresses and protocols live at which layer.","PDUs: bits, frames, packets, segments."],
+   tips:["Troubleshoot bottom up: cable and link first, then IP, then the application.","Tie each layer to a device: switch = 2, router = 3."],
+   why:["It’s how network people talk about where a problem is.","It gives you an order to troubleshoot in, so you don’t guess."],
+   builds:["Troubleshooting scenarios.","Cisco IOS and Security+."]}},
+ code:{_:{why:"Coding lets you build your own tools: scripts for work, game logic, and things like Sidekick itself.",builds:"Reading code → writing code → debugging. Most programming time is reading and fixing, so the first and last tracks matter as much as writing."},
+  read:{learn:["Predicting what code does before running it.","How values change line by line (tracing).","Strings, loops, lists, functions, dicts and sets."],
+   tips:["Trace on paper: write each variable and update it as you go.","Watch loop boundaries: range(1, 5) stops at 4."],
+   why:["You read code far more than you write it, including other people’s and AI-written code.","Being able to predict code is what makes debugging possible."],
+   builds:["Writing code.","Debugging: finding where your prediction and the real result split."]},
+  write:{learn:["Turning a plain-words task into steps, then into code.","Using conditions, loops, lists, strings and dicts.","Small networking tools."],
+   tips:["Write the steps as comments first, then fill in the code.","Run it early and often with small inputs."],
+   why:["Scripts save hours on repeated work.","It’s the path to making your own games, tools and automation."],
+   builds:["Debugging your own code.","Projects, Godot scripting, and network tools."]},
+  debug:{learn:["Reading error messages.","Logic bugs: code that runs but gives the wrong answer.","Edge cases: empty lists, zero, the last item."],
+   tips:["Read the last line of the error first, then the line number it names.","Print values at each step to see where they go wrong.","Test the edges: 0, 1, empty, negative."],
+   why:["Every program has bugs; fixing them fast is the real skill.","The same mindset works for fixing machines: isolate, test, confirm."],
+   builds:["Bigger projects where bugs are harder to see.","Troubleshooting in IT and electronics."]}},
+ jp:{_:{why:"Japanese opens up games, anime and media in their original form, and kana is the doorway to all of it.",builds:"Kana → vocabulary → kanji and particles → numbers and time. Each layer makes the next easier to read."},
+  hira:{learn:["The 46 basic hiragana, then dakuten and combinations.","Reading whole words in hiragana."],
+   tips:["Learn by rows (あ, か, さ…).","Read words, not just single characters, as soon as you can."],
+   why:["Hiragana is used for grammar endings and particles in every sentence.","It’s the first thing you need to read anything."],
+   builds:["Katakana, vocabulary and particles.","Kanji readings (furigana) are written in hiragana."]},
+  kata:{learn:["The 46 basic katakana, then dakuten and combinations.","Reading loanwords (ゲーム, コンピューター)."],
+   tips:["Watch the look-alikes: シ/ツ and ソ/ン differ by stroke direction.","Sound out loanwords: many are English words in disguise."],
+   why:["Game menus, tech terms and names are full of katakana.","Loanwords are free vocabulary once you can read them."],
+   builds:["Vocabulary with loanwords.","Reading game menus and UI."]},
+  vocab:{learn:["Everyday words: greetings, people, food, time, places, verbs, adjectives.","Listening to words, not just reading them."],
+   tips:["Say each word out loud.","Learn words in small themed groups."],
+   why:["Words are what you actually understand: grammar connects them.","A few hundred common words cover a large share of everyday speech."],
+   builds:["Particles: how words fit into sentences.","Kanji: the written form of these words."]},
+  kanji:{learn:["Common kanji with their meanings and readings.","Radicals: the building blocks shared between kanji."],
+   tips:["Learn kanji inside words you already know.","Notice the radicals: they hint at meaning."],
+   why:["Kanji carry the meaning in written Japanese.","Reading menus, signs and game text needs them."],
+   builds:["Reading real sentences.","Writing kanji (radicals first) in a later drawing stage."]},
+  particles:{learn:["は, が, を, に, で, へ, と, も, の: what each marks.","Tricky cases like は vs が."],
+   tips:["Ask “what job does this word do in the sentence?” and pick the particle that marks that job.","Read many short example sentences."],
+   why:["Particles are the glue: they tell you who did what to whom.","Getting them wrong changes the meaning."],
+   builds:["Building and understanding full sentences."]},
+  numbers:{learn:["Counting 1 to 99,999, the 万 (10,000) unit.","Hours, times and days of the month."],
+   tips:["Japanese groups big numbers by 10,000, not 1,000: think in 万.","Learn the irregular readings (よん, なな, 四時)."],
+   why:["Prices, times, dates and counts are everywhere.","Games and menus show numbers constantly."],
+   builds:["Telling time and making plans.","Shopping and reading prices."]}},
+ cli:{_:{why:"The command line is how you control servers, routers and switches, and how you work fast on your own PC.",builds:"Linux, Windows and Cisco IOS share ideas (commands, flags, paths, modes). Learning one makes the others quicker."},
+  linux:{learn:["Navigating, files, permissions, processes, networking commands.","Flags and how they combine."],
+   tips:["man and --help are your friends.","Tab completes names: use it to avoid typos."],
+   why:["Most servers, many routers and countless devices run Linux.","Security and IT tools are mostly command line."],
+   builds:["Linux permissions in IT.","Server projects and scripting."]},
+  win:{learn:["Command Prompt and PowerShell commands for files, networking and system info.","ipconfig, ping, tracert, netstat."],
+   tips:["Not case-sensitive.","PowerShell commands are Verb-Noun (Get-Process): guess the name from what you want."],
+   why:["Help desk and PC repair work is Windows command line.","Many fixes are faster typed than clicked."],
+   builds:["Troubleshooting scenarios.","Scripting repeated jobs."]},
+  ios:{learn:["Cisco IOS modes: user, privileged, config.","Show commands and basic configuration."],
+   tips:["Abbreviations count (conf t, sh ip int br).","The prompt tells you the mode: > user, # privileged, (config)# config."],
+   why:["It’s what you type on real Cisco gear and in CCNA labs.","Show commands are how you troubleshoot a network."],
+   builds:["Subnetting and ACL practice.","Networking challenge problems."]}},
+ elec:{_:{why:"Electronics is the theory behind the arcade boards and monitors you fix: knowing why a part fails makes diagnosing it faster.",builds:"Ohm’s law → series and parallel → digital logic → bench measurements. That’s how repair reasoning is built."},
+  circuits:{learn:["Ohm’s law (V = I × R) and power.","Series and parallel resistors, voltage dividers.","Unit prefixes (k, m, µ)."],
+   tips:["Cover the value you want in V = I × R to see the formula.","Convert units first: 4.7 kΩ = 4700 Ω.","Series: resistances add. Parallel: the total is smaller than the smallest."],
+   why:["Every board repair starts with “what voltage should be here?”","Picking the right resistor or fuse needs these numbers."],
+   builds:["Bench measurements.","Circuit challenge problems."]},
+  bench:{learn:["Logic gates.","Using a meter: voltage in parallel, current in series.","Reading resistor color codes."],
+   tips:["Never measure current across a supply: the meter becomes a short.","Check your meter on a known good source first."],
+   why:["It’s exactly what you do at the bench on arcade boards.","Logic gates are what digital chips like the 74LS series are made of."],
+   builds:["Diagnosing real faults.","Digital electronics and microcontrollers."]}},
+ typing:{_:{why:"Typing speed and accuracy free your head for the actual work: code, commands, notes.",builds:"Home row → full keyboard → numbers and symbols → code. Accuracy first, speed follows."},
+  typing:{learn:["Touch typing from the home row.","Numbers, symbols and code."],
+   tips:["Accuracy first: speed comes from not having to fix mistakes.","Don’t look at the keys, even if it’s slow at first.","Short, daily sessions beat long ones."],
+   why:["You type all day: commands, code, chats, notes.","Typing without looking keeps your eyes on the screen and your mind on the problem."],
+   builds:["Faster command line and coding practice."]}},
+ trouble:{_:{why:"Troubleshooting is a method, not a guess: these scenarios train you to narrow a problem down step by step.",builds:"It pulls together IT, networking, command line and electronics."},
+  cases:{learn:["A repeatable method: identify, theorize, test, plan, fix, verify, document.","Asking the right first question."],
+   tips:["Change one thing at a time.","Start with the simple, likely causes (power, cable, settings).","Write down what you tried."],
+   why:["It’s the core of IT support, networking and arcade repair.","A method stops you going in circles on a hard fault."],
+   builds:["Real repairs and help desk work.","Security incident response uses the same thinking."]}},
+ sec:{_:{why:"Security+ covers the security basics every IT job now expects.",builds:"Ports, OSI, permissions and command line all feed into security."},
+  secplus:{learn:["Threats, attacks, security controls, architecture and operations.","How to read exam-style questions."],
+   tips:["Read every option: the “best” answer is often the most complete one.","Tie each attack to the control that stops it."],
+   why:["Security knowledge protects your own PC, accounts and network.","It’s a recognized certification for IT jobs."],
+   builds:["Hands-on security practice and IT work."]}},
+ art:{_:{why:"Game art is drawing plus design: readable shapes, good values and colors, and art that works at game size.",builds:"Eye training → value and color → pixel art and shape → 3D. Drawing drills give you the hand; these give you the eye."},
+  eye:{learn:["Judging angles, proportions and sizes by eye."],
+   tips:["Compare things to each other (this is twice as tall as that).","Squint to see the big shapes."],
+   why:["Every art skill depends on seeing accurately.","Proportions are what make characters and objects look right."],
+   builds:["Drawing from reference and memory.","Value and color judgment."]},
+  color:{learn:["Value (light and dark) before color.","Hue, saturation and contrast."],
+   tips:["Check your art in grayscale: if it reads there, the colors will work.","Fewer colors usually look better."],
+   why:["Value is what makes things readable at a glance.","Good palettes make game art look unified."],
+   builds:["Pixel art palettes.","Lighting and shading in 3D."]},
+  pixel:{learn:["Working at small sizes, clean lines, limited palettes."],
+   tips:["Avoid stray single pixels (jaggies).","Zoom out often to see it at real size."],
+   why:["Pixel art is a practical style for small teams and indie games.","It teaches you to say a lot with very little."],
+   builds:["Sprites and tiles for your own games."]},
+  shape:{learn:["Silhouettes and readable shapes.","Shape language: round = friendly, sharp = danger, square = sturdy."],
+   tips:["Fill your design in solid black: you should still know what it is.","Exaggerate the main shape."],
+   why:["Players recognize characters and items by shape first.","Readable shapes make games easier to play."],
+   builds:["Character and level design."]},
+  threed:{learn:["3D basics: models, faces, normals, simple modeling in Blender."],
+   tips:["Learn the main shortcuts (G, R, S).","Block out big shapes before details."],
+   why:["Most modern games are 3D.","Blender is free and used by professionals."],
+   builds:["Props and characters for your own games."]}},
+ design:{_:{why:"Game design is the math, rules and engine work that turns ideas into something playable.",builds:"Game math → design concepts → Godot → 3D math and engines."},
+  math:{learn:["Vectors, distances and movement for games.","Damage, probability and balancing numbers."],
+   tips:["Draw the situation: arrows for vectors.","Test numbers in a small spreadsheet."],
+   why:["Every moving thing in a game is math.","Balancing is math with a feel for fun."],
+   builds:["Godot scripting.","3D math."]},
+  concepts:{learn:["Core loops, feedback, difficulty and reward."],
+   tips:["Describe your game’s core loop in one sentence.","Playtest early and watch what people actually do."],
+   why:["Good mechanics are designed, not found by luck.","These ideas let you see why games you love work."],
+   builds:["Designing your own projects."]},
+  godot:{learn:["Nodes and scenes, scripts, signals in Godot."],
+   tips:["Make tiny scenes and connect them.","Use signals instead of reaching across the tree."],
+   why:["Godot is free and good for learning how engines work.","You can build a small game quickly."],
+   builds:["Your own small games, and the same ideas in Unity."]},
+  math3d:{learn:["3D vectors, rotations, transforms and how engines draw."],
+   tips:["Picture the axes with your hand (x right, y up, z toward you).","Order matters for rotations."],
+   why:["3D games depend on this math for cameras, movement and collision.","It explains a lot of “why does my object spin weird?” bugs."],
+   builds:["3D games and tools."]}},
+ challenge:{_:{why:"Challenge problems mix several skills at once, like real problems do.",builds:"They’re the bridge from single drills to projects."},
+  net:{learn:["Multi-step networking problems."],tips:["Write down each step’s result before the next."],why:["Real network problems never come one fact at a time."],builds:["Network design projects."]},
+  circuits:{learn:["Multi-step circuit problems."],tips:["Redraw the circuit simplified."],why:["Repairs need several laws at once."],builds:["Electronics projects."]},
+  game:{learn:["Game math problems with several steps."],tips:["Sketch the scene."],why:["Game systems combine many small formulas."],builds:["Game design projects."]},
+  math:{learn:["Mixed math problems."],tips:["Find which skill each part needs."],why:["Real problems don’t say which chapter they’re from."],builds:["Projects in any subject."]}}
+};
+function learnTrack(a){
+  try {
+    if(APPS[a]&&APPS[a].native) return natData(a).settings.track;
+    const root=roots[a]; const tab=root&&root.querySelector(".tab[aria-selected=\"true\"]");
+    return tab?tab.getAttribute(APPS[a].attr):Object.keys(APPS[a].tracks)[0];
+  } catch(e){ return Object.keys(APPS[a].tracks)[0]; }
+}
+function openLearn(a, tr){
+  const app=APPS[a], subj=LEARN[a]; if(!app||!subj) return;
+  const keys=Object.keys(app.tracks); if(!tr||!app.tracks[tr]) tr=learnTrack(a); if(!app.tracks[tr]) tr=keys[0];
+  const L=subj[tr]||{}, name=app.tracks[tr][0], i=keys.indexOf(tr), next=keys[i+1];
+  const projs=(typeof PROJECTS!=="undefined"?PROJECTS:[]).filter(p=>p.uses.some(u=>u[0]===a&&u[1]===tr));
+  const list=(t,arr,ord)=>arr&&arr.length?"<h3>"+t+"</h3><"+(ord?"ol":"ul")+" style=\"margin:4px 0 10px;padding-left:22px;line-height:1.5\">"+arr.map(x=>"<li style=\"margin:4px 0\">"+esc(x)+"</li>").join("")+"</"+(ord?"ol":"ul")+">":"";
+  let d=$("dlgLearn"); if(!d){ d=document.createElement("dialog"); d.id="dlgLearn"; d.style.maxWidth="680px"; document.body.appendChild(d); }
+  d.innerHTML="<h2 style=\"margin-top:0\">📖 "+esc(app.name)+": "+esc(name)+"</h2>"+
+    "<div style=\"display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px\">"+keys.map(k=>"<button class=\"btn sm"+(k===tr?" primary":"")+"\" data-lt=\""+k+"\">"+esc(app.tracks[k][0])+"</button>").join("")+"</div>"+
+    list("🧠 What you’re learning",L.learn)+list("💡 Tips",L.tips)+list("🎯 Why it matters",L.why)+
+    "<h3>🪜 How it builds up</h3><ul style=\"margin:4px 0 10px;padding-left:22px;line-height:1.5\">"+(L.builds||[]).map(x=>"<li style=\"margin:4px 0\">"+esc(x)+"</li>").join("")+
+      (next?"<li style=\"margin:4px 0\">Next in "+esc(app.name)+": <button class=\"btn sm\" data-lt=\""+next+"\">"+esc(app.tracks[next][0])+" →</button></li>":"")+"</ul>"+
+    (projs.length?"<h3>🧱 Projects that use this</h3><div style=\"display:flex;flex-direction:column;gap:6px;margin-bottom:10px\">"+projs.map(p=>{ const u=p.uses.find(u=>u[0]===a&&u[1]===tr);
+      return "<div><button class=\"btn sm\" data-lp=\""+p.id+"\">"+esc(p.title)+" ("+PR_SIZES[p.size]+")</button> <span class=\"small\">"+esc(u[3])+"</span></div>"; }).join("")+"</div>":"")+
+    (subj._?"<h3>🗺️ The big picture</h3><p style=\"margin:4px 0\">"+esc(subj._.why)+"</p><p style=\"margin:4px 0 10px\">"+esc(subj._.builds)+"</p>":"")+
+    "<div style=\"display:flex;justify-content:flex-end\"><button class=\"btn primary\" id=\"closeLearn\">Close</button></div>";
+  d.querySelectorAll("[data-lt]").forEach(b=>b.addEventListener("click",()=>openLearn(a,b.getAttribute("data-lt"))));
+  d.querySelectorAll("[data-lp]").forEach(b=>b.addEventListener("click",()=>{ d.close(); prOpen=b.getAttribute("data-lp"); if(location.hash==="#projects") renderProjects(); else location.hash="projects"; }));
+  d.querySelector("#closeLearn").addEventListener("click",()=>d.close());
+  if(!d.open) d.showModal(); d.scrollTop=0;
+}
+/* ⛶ Full screen for the drawing trainer: the whole trainer fills the screen (tablet drawing); a CSS stand-in where
+   the browser has no full-screen support. */
+function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+function toggleFull(host){
+  if(fsEl()===host||host.classList.contains("fs-fake")){
+    if(fsEl()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } host.classList.remove("fs-fake"); fsLabel(host); return; }
+  const req=host.requestFullscreen||host.webkitRequestFullscreen;
+  const fake=()=>{ host.classList.add("fs-fake"); fsLabel(host); };
+  if(req){ try { const p=req.call(host); if(p&&p.catch) p.catch(fake); } catch(e){ fake(); } } else fake();
+}
+function fsLabel(host){ const b=roots.wire&&roots.wire.getElementById("fullBtn"); if(b) b.textContent=(fsEl()===host||host.classList.contains("fs-fake"))?"✕ Exit full screen":"⛶ Full screen"; }
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{ const h=$("h-wire"); if(h) fsLabel(h); }));
+document.addEventListener("keydown",e=>{ const h=$("h-wire"); if(e.key==="Escape"&&h&&h.classList.contains("fs-fake")){ h.classList.remove("fs-fake"); fsLabel(h); } });
+(function(){ const st=document.createElement("style");
+  st.textContent=".trainer-host:fullscreen{background:var(--surface,#1D2630);overflow:auto}.trainer-host.fs-fake{position:fixed;inset:0;z-index:1000;height:100vh;height:100dvh;background:var(--surface,#1D2630)}";
+  document.head.appendChild(st); })();
+function addLearnButtons(a, root){
+  if(!root||root.getElementById("learnBtn")) return;
+  const anchor=root.getElementById("progressBtn"); if(!anchor) return;
+  const b=document.createElement("button"); b.className="btn"; b.id="learnBtn"; b.textContent="📖 Learn"; b.title="What you’re learning, tips, why it matters, and what it builds toward";
+  b.addEventListener("click",()=>openLearn(a)); anchor.before(b);
+  if(a==="wire"){ const f=document.createElement("button"); f.className="btn"; f.id="fullBtn"; f.textContent="⛶ Full screen"; f.title="Fill the whole screen to draw (good on a tablet)";
+    f.addEventListener("click",()=>toggleFull($("h-wire"))); b.before(f); }
+}
+const _routeL=route; route=function(){ _routeL(); if(APPS[view]&&!APPS[view].native) mount(view).then(r=>addLearnButtons(view,r)).catch(()=>{});
+  if(view!=="wire"){ const h=$("h-wire"); if(h&&h.classList.contains("fs-fake")){ h.classList.remove("fs-fake"); fsLabel(h); } } };
+const _renderNativeL=renderNative; renderNative=function(a){ _renderNativeL(a); const box=$("n-"+a), head=box&&box.querySelector(".nhead2");
+  if(head&&LEARN[a]&&!head.querySelector("[data-learn]")){ const b=document.createElement("button"); b.className="btn sm"; b.setAttribute("data-learn",a); b.textContent="📖 Learn";
+    b.title="What you’re learning, tips, why it matters, and what it builds toward"; b.addEventListener("click",()=>openLearn(a)); head.appendChild(b); } };
+
+setTimeout(()=>{ if(!APPS[view]) return; if(APPS[view].native){ try { renderNative(view); } catch(e){} } else mount(view).then(r=>addLearnButtons(view,r)).catch(()=>{}); },0);   // the first page was drawn before these existed
 window.__hub={ openTrainer, mount, makeQ, PRESETS, startTest, H:()=>H, APPS:()=>APPS };
 })();
 
